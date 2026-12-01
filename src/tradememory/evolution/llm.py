@@ -132,10 +132,10 @@ class AnthropicClient:
     """Claude API client via anthropic SDK.
 
     Uses ANTHROPIC_API_KEY from environment.
-    Default model: claude-sonnet-4-20250514 (Sonnet first, not Opus — 10x cost diff).
+    Default model: claude-sonnet-4-6 (Sonnet first, not Opus — 10x cost diff).
     """
 
-    DEFAULT_MODEL = "claude-sonnet-4-20250514"
+    DEFAULT_MODEL = "claude-sonnet-4-6"
 
     def __init__(
         self,

@@ -22,13 +22,14 @@ _MODEL_COST_TABLE = {
     "claude-3-5-haiku-20241022": {"input": 0.80, "output": 4.00},
     "claude-haiku-4-5-20250315": {"input": 0.80, "output": 4.00},
     "claude-sonnet-4-20250514": {"input": 3.00, "output": 15.00},
+    "claude-sonnet-4-6": {"input": 3.00, "output": 15.00},
     "deepseek-chat": {"input": 0.27, "output": 1.10},
     "deepseek-reasoner": {"input": 0.55, "output": 2.19},
 }
 
 _DEFAULT_MODELS = {
     "deepseek": "deepseek-chat",
-    "claude": "claude-sonnet-4-20250514",
+    "claude": "claude-sonnet-4-6",
 }
 
 
