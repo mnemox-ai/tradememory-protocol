@@ -287,7 +287,7 @@ ReflectionEngine.generate_daily_summary(target_date)
     ├── _calculate_daily_metrics()   ← {total, winners, losers, win_rate, avg_r, ...}
     │
     ├── [If ANTHROPIC_API_KEY is set]
-    │   ├── _generate_llm_summary()  ← Claude API call (claude-sonnet-4-5)
+    │   ├── _generate_llm_summary()  ← Claude API call (claude-sonnet-4-6)
     │   └── _validate_llm_output()   ← checks template structure
     │       ├── Valid   → use LLM output
     │       └── Invalid → fall back to rule-based

@@ -238,7 +238,7 @@ TOMORROW:
 
         # Call LLM
         try:
-            response = llm_provider("claude-sonnet-4-5", prompt)
+            response = llm_provider("claude-sonnet-4-6", prompt)
 
             # Validate output format (DEC-010: prevent garbage in L2 memory)
             if self._validate_llm_output(response, target_date):
@@ -619,7 +619,7 @@ NEXT WEEK:
 """
 
         try:
-            response = llm_provider("claude-sonnet-4-5", prompt)
+            response = llm_provider("claude-sonnet-4-6", prompt)
             if self._validate_weekly_llm_output(response, week_ending):
                 return response
             return self._generate_rule_based_weekly_summary(week_ending, trades, metrics) + \
@@ -956,7 +956,7 @@ NEXT MONTH:
 """
 
         try:
-            response = llm_provider("claude-sonnet-4-5", prompt)
+            response = llm_provider("claude-sonnet-4-6", prompt)
             if self._validate_monthly_llm_output(response, year, month):
                 return response
             return self._generate_rule_based_monthly_summary(year, month, trades, metrics) + \

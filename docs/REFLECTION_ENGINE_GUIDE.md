@@ -68,7 +68,7 @@ summary = engine.generate_daily_summary(
 def llm_provider(model: str, prompt: str) -> str:
     """
     Args:
-        model: 模型名稱 (預設: "claude-sonnet-4-5")
+        model: 模型名稱 (預設: "claude-sonnet-4-6")
         prompt: CIO 提供的結構化 prompt
     
     Returns:
@@ -273,7 +273,7 @@ pytest tests/test_llm_validation.py -v
 **解決方案：**
 - 確保 `llm_provider` 實作正確
 - 檢查 API key 和網路連線
-- 驗證 model 名稱正確（e.g., `claude-sonnet-4-5`）
+- 驗證 model 名稱正確（e.g., `claude-sonnet-4-6`）
 
 ### Q: 為什麼總是用 rule-based？
 
