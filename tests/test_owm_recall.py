@@ -352,3 +352,23 @@ class TestOutcomeWeightedRecall:
         ep_rec = next(r for r in result if r.memory_id == "ep").components["Rec"]
         sem_rec = next(r for r in result if r.memory_id == "sem").components["Rec"]
         assert sem_rec > ep_rec
+
+    def test_null_confidence_and_non_positive_limit(self):
+        ctx = ContextVector(symbol="XAUUSD", regime="trending_up")
+        ts = datetime.now(timezone.utc).isoformat()
+        memories = [
+            {"id": "null_conf", "timestamp": ts, "confidence": None, "context": {}},
+            {
+                "id": "nan_conf",
+                "timestamp": ts,
+                "confidence": float("nan"),
+                "pnl_r": float("nan"),
+                "context": {},
+            },
+        ]
+        assert outcome_weighted_recall(ctx, memories, limit=0) == []
+        assert outcome_weighted_recall(ctx, memories, limit=-1) == []
+        results = outcome_weighted_recall(ctx, memories, limit=5)
+        assert len(results) == 2
+        assert all(r.components["Conf"] == 0.75 for r in results)
+        assert all(r.components["Q"] == 0.5 for r in results)

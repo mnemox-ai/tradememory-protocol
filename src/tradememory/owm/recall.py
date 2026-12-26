@@ -28,6 +28,16 @@ class ScoredMemory:
 # Component functions
 # ---------------------------------------------------------------------------
 
+def _is_finite_real(value: Any) -> bool:
+    """Return True when value is a finite real int/float (excluding bool)."""
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+
+
+def _finite_or(value: Any, default: float) -> float:
+    """Return float(value) when it is a finite real number (excluding bool), else default."""
+    return float(value) if _is_finite_real(value) else default
+
+
 def sigmoid(x: float) -> float:
     """Numerically stable sigmoid: 1 / (1 + exp(-x)).
 
@@ -53,9 +63,9 @@ def compute_outcome_quality(
     (default 0.5).
     """
     pnl_r = memory.get("pnl_r")
-    if pnl_r is None:
-        return memory.get("confidence", 0.5)
-    return sigmoid(k * pnl_r / sigma_r)
+    if pnl_r is not None and _is_finite_real(pnl_r):
+        return sigmoid(k * float(pnl_r) / sigma_r)
+    return _finite_or(memory.get("confidence"), 0.5)
 
 
 def compute_loss_salience(
@@ -73,11 +83,11 @@ def compute_loss_salience(
     Memories with no outcome at all sit at the neutral 0.5.
     """
     pnl_r = memory.get("pnl_r")
-    if pnl_r is not None:
-        return sigmoid(-k * pnl_r / sigma_r)
+    if pnl_r is not None and _is_finite_real(pnl_r):
+        return sigmoid(-k * float(pnl_r) / sigma_r)
     pnl = memory.get("pnl")
-    if pnl is not None and pnl_scale:
-        return sigmoid(-k * (pnl / pnl_scale) / sigma_r)
+    if pnl is not None and _is_finite_real(pnl) and pnl_scale and math.isfinite(pnl_scale):
+        return sigmoid(-k * (float(pnl) / pnl_scale) / sigma_r)
     return 0.5
 
 
@@ -138,12 +148,13 @@ def eligible_memories(memories: List[Dict[str, Any]], as_of: Optional[datetime])
             and as_utc(m.get("available_at") or m["timestamp"]) <= cutoff]
 
 
-def compute_confidence_factor(confidence: float) -> float:
+def compute_confidence_factor(confidence: Optional[float]) -> float:
     """Conf(m) — maps confidence [0, 1] to [0.5, 1.0].
 
     Formula: Conf = 0.5 + 0.5 * confidence
     """
-    return 0.5 + 0.5 * max(0.0, min(1.0, confidence))
+    conf = _finite_or(confidence, 0.5)
+    return 0.5 + 0.5 * max(0.0, min(1.0, conf))
 
 
 def compute_affective_modulation(
@@ -211,6 +222,8 @@ def outcome_weighted_recall(
     """
     if order not in RECALL_ORDERS:
         raise ValueError(f"order must be one of {RECALL_ORDERS}, got {order!r}")
+    if limit <= 0:
+        return []
     memories = eligible_memories(memories, as_of)
     if not memories:
         return []
@@ -240,7 +253,7 @@ def outcome_weighted_recall(
         sim = context_similarity(mem_ctx, query_context)
         stamp = m.get("timestamp") or (as_utc(as_of) if as_of is not None else datetime.now(timezone.utc)).isoformat()
         rec = compute_recency(stamp, tau=tau, d=d_exp, as_of=as_of)
-        conf = compute_confidence_factor(m.get("confidence", 0.5))
+        conf = compute_confidence_factor(m.get("confidence"))
 
         if losses_first:
             weight = compute_loss_salience(m, pnl_scale=pnl_scale)

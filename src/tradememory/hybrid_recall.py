@@ -20,15 +20,20 @@ logger = logging.getLogger(__name__)
 
 
 def _cosine_similarity(a: List[float], b: List[float]) -> float:
-    """Cosine similarity between two vectors. Returns 0.0 on degenerate input."""
+    """Cosine similarity between two vectors. Returns 0.0 on degenerate or non-finite input."""
     if len(a) != len(b) or not a:
         return 0.0
     dot = sum(x * y for x, y in zip(a, b))
     norm_a = math.sqrt(sum(x * x for x in a))
     norm_b = math.sqrt(sum(x * x for x in b))
-    if norm_a == 0.0 or norm_b == 0.0:
+    if (
+        norm_a == 0.0
+        or norm_b == 0.0
+        or not (math.isfinite(dot) and math.isfinite(norm_a) and math.isfinite(norm_b))
+    ):
         return 0.0
-    return dot / (norm_a * norm_b)
+    sim = dot / (norm_a * norm_b)
+    return sim if math.isfinite(sim) else 0.0
 
 
 def _memories_have_embeddings(memories: List[Dict[str, Any]]) -> bool:
@@ -123,6 +128,8 @@ def hybrid_recall(
         Ranked list of ScoredMemory. In "outcome" order at least 20% of the
         results are losses; "losses_first" already puts them on top.
     """
+    if limit <= 0:
+        return []
     memories = eligible_memories(memories, as_of)
     if not memories:
         return []

@@ -341,3 +341,22 @@ def test_cosine_similarity_correctness():
 
     # Zero vector → 0.0
     assert _cosine_similarity([0, 0], [1, 1]) == 0.0
+
+    # Non-finite vectors → 0.0
+    assert _cosine_similarity([1.0, float("nan")], [1.0, 0.0]) == 0.0
+    assert _cosine_similarity([1.0, float("inf")], [1.0, 0.0]) == 0.0
+
+
+def test_non_positive_limit_and_non_finite_embedding():
+    """Non-positive limit returns [] and non-finite embeddings do not produce NaN scores."""
+    memories = [
+        _make_memory(id="bad", pnl_r=2.0, days_ago=1, embedding=[float("nan"), 1.0]),
+        _make_memory(id="good", pnl_r=1.0, days_ago=1, embedding=[1.0, 0.0]),
+    ]
+    assert hybrid_recall(_ctx(), [1.0, 0.0], memories, limit=0) == []
+    assert hybrid_recall(_ctx(), [1.0, 0.0], memories, limit=-1) == []
+
+    results = hybrid_recall(_ctx(), [1.0, 0.0], memories, alpha=0.5, limit=10)
+    assert len(results) == 2
+    assert all(math.isfinite(r.score) for r in results)
+    assert results[0].memory_id == "good"
